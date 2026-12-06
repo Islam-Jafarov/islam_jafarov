@@ -7,11 +7,15 @@ from src.main.api.generators.creation_rule import CreationRule
 
 class RandomModelGenerator:
     @staticmethod
-    def generate(cls: type) -> Any:
+    def generate(cls: type, **overriders: Any) -> Any:
         type_hints = get_type_hints(cls, include_extras=True)
         init_data = {}
 
         for field_name, annotated_type in type_hints.items():
+            if field_name in overriders:
+                init_data[field_name] = overriders[field_name]
+                continue
+
             rule = None
             actual_type = annotated_type
 
@@ -27,6 +31,10 @@ class RandomModelGenerator:
                 value = RandomModelGenerator._generate_value(actual_type)
 
             init_data[field_name] = value
+
+        for key, value in overriders.items():
+            if key not in init_data:
+                init_data[key] = value
 
         return cls(**init_data)
 

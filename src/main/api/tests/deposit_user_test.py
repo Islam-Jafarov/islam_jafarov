@@ -34,11 +34,11 @@ class TestCreateDeposit:
 
 
 
-    def test_create_invalid_deposit(self, api_manager: ApiManager, db_session: Session):
+    def test_create_invalid_deposit(self, api_manager: ApiManager, create_user_request: CreateUserRequest, db_session: Session):
         user_request = RandomModelGenerator.generate(CreateUserRequest)
         api_manager.admin_steps.create_user(user_request)
 
-        account_response = api_manager.user_steps.create_account(user_request)
+        account_response = api_manager.user_steps.create_account(create_user_request)
         assert account_response.balance == 0
 
         request = CreateDepositRequest(accountId=account_response.id, amount=999)
